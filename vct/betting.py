@@ -43,6 +43,7 @@ class VCTBettingService:
             id="vct_poll",
             replace_existing=True,
             next_run_time=datetime.now(timezone.utc),
+            misfire_grace_time=None,
         )
         self.scheduler.start()
         print("VCT Betting Service started!")
@@ -116,9 +117,7 @@ class VCTBettingService:
             else:
                 await db.resolve_vct_bet(bet_row["id"], "lost", now)
 
-        winner_name = (
-            match.team1_name if match.winner == "team1" else match.team2_name
-        )
+        winner_name = match.team1_name if match.winner == "team1" else match.team2_name
         print(
             f"VCT: Resolved {len(pending_bets)} bets for match {match.match_id} "
             f"({match.team1_name} vs {match.team2_name}) — Winner: {winner_name}"

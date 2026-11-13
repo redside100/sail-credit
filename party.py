@@ -174,6 +174,7 @@ class PartyService:
             args=[party_uuid],
             run_date=run_date,
             id=str(party_uuid),
+            misfire_grace_time=None,
         )
 
         party = Party(
@@ -342,6 +343,7 @@ class PartyService:
                     args=[party.uuid],
                     run_date=run_date,
                     id=str(party.uuid),
+                    misfire_grace_time=None,
                 )
 
             parties_restored += 1

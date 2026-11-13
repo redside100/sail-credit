@@ -94,6 +94,7 @@ class RankedBettingService:
             # A slow poll (rate limits) shouldn't overlap with the next one
             max_instances=1,
             coalesce=True,
+            misfire_grace_time=None,
         )
         self.scheduler.start()
         print(f"Ranked Betting Service started for: {', '.join(self.clients)}")
@@ -121,7 +122,12 @@ class RankedBettingService:
         The caller is responsible for the other checks (balance, existing bets).
         """
         client = self.clients.get(game)
-        if not client or not client.mode(mode) or pick not in ("win", "loss") or amount < MIN_BET:
+        if (
+            not client
+            or not client.mode(mode)
+            or pick not in ("win", "loss")
+            or amount < MIN_BET
+        ):
             return None
 
         puuid = account[f"{game}_puuid"]
@@ -179,7 +185,9 @@ class RankedBettingService:
             if not pending:
                 return
             accounts = await self.check_bets(pending)
-            print(f"Ranked poll: checked {accounts} account(s) with {len(pending)} pending bet(s)")
+            print(
+                f"Ranked poll: checked {accounts} account(s) with {len(pending)} pending bet(s)"
+            )
         except Exception as e:
             print(f"Ranked poll error: {e}")
 
@@ -188,7 +196,9 @@ class RankedBettingService:
         last = self._last_refresh.get(discord_id, 0)
         return max(0, int(last + REFRESH_COOLDOWN_SECONDS - time.monotonic()))
 
-    async def refresh_user_bets(self, discord_id: int, game: str) -> Optional[Dict[str, int]]:
+    async def refresh_user_bets(
+        self, discord_id: int, game: str
+    ) -> Optional[Dict[str, int]]:
         """
         Check one user's pending bets right now instead of waiting for the poll.
         Returns how many resolved and how many are still pending, or None if on cooldown.
@@ -220,7 +230,9 @@ class RankedBettingService:
             for bet in pending:
                 if bet["id"] not in still_pending:
                     continue
-                bets_by_account[(bet["game"], bet["puuid"], bet["region"], bet["mode"])].append(bet)
+                bets_by_account[
+                    (bet["game"], bet["puuid"], bet["region"], bet["mode"])
+                ].append(bet)
 
             # Full game results are large, so each game is only fetched once per check,
             # even if several accounts with bets played in it.
@@ -241,7 +253,10 @@ class RankedBettingService:
                     # Check games oldest first. Some clients don't know start times until the
                     # result is fetched (0), so those always get checked.
                     for recent in sorted(games, key=lambda g: g.started_at):
-                        if recent.started_at and recent.started_at <= bet["counts_from"]:
+                        if (
+                            recent.started_at
+                            and recent.started_at <= bet["counts_from"]
+                        ):
                             continue
                         if recent.match_id not in results:
                             results[recent.match_id] = await client.get_game_result(
@@ -253,7 +268,10 @@ class RankedBettingService:
                             break
                         # A game only counts if it started after the bet, so nobody can bet on a
                         # game that's already in progress.
-                        if result.started_at <= bet["counts_from"] or puuid not in result.results:
+                        if (
+                            result.started_at <= bet["counts_from"]
+                            or puuid not in result.results
+                        ):
                             continue
                         await self._resolve(bet, result, client)
                         resolved = True
@@ -261,7 +279,9 @@ class RankedBettingService:
 
                     if not resolved and now - bet["placed_at"] > BET_EXPIRY_SECONDS:
                         await self._refund(
-                            bet, client, f"No {client.mode(bet['mode']).name} game was played within 24 hours."
+                            bet,
+                            client,
+                            f"No {client.mode(bet['mode']).name} game was played within 24 hours.",
                         )
 
             return len(bets_by_account)
@@ -269,7 +289,11 @@ class RankedBettingService:
     async def _resolve(self, bet: Dict, result: GameResult, client: RankedGameClient):
         outcome = result.results[bet["puuid"]]
         if outcome == "draw":
-            reason = "The game was remade." if client.game_key == "league" else "The game ended in a draw."
+            reason = (
+                "The game was remade."
+                if client.game_key == "league"
+                else "The game ended in a draw."
+            )
             await self._refund(bet, client, reason, result)
             return
 

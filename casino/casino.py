@@ -164,6 +164,7 @@ class CasinoPitboss:
             args=[lobby],
             run_date=run_date,
             id=str(lobby.uuid),
+            misfire_grace_time=None,
         )
 
     async def finish_lobby(self, lobby: CasinoLobby):
@@ -225,6 +226,7 @@ class CasinoPitboss:
                 args=[lobby],
                 run_date=run_date,
                 id=str(lobby.uuid),
+                misfire_grace_time=None,
             )
 
             lobbies_restored += 1
