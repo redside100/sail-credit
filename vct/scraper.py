@@ -9,8 +9,7 @@ from bs4 import BeautifulSoup
 VLR_BASE_URL = "https://www.vlr.gg"
 # VLR.gg event IDs to offer betting on, with the display name for each
 VCT_EVENTS: Dict[int, str] = {
-    3186: "Kickoff NA Open Qualifier",
-    3179: "Kickoff NA Qualifier Playoffs",
+    3121: "Red Bull Home Ground 2026",
 }
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
