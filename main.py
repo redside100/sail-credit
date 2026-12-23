@@ -1271,6 +1271,7 @@ async def topup(
 )
 @user_command()
 async def daily_ssc(interaction: discord.Interaction):
+    await interaction.response.defer()
     user_id = interaction.user.id
 
     # Daily reset at 8:00 AM EST.
@@ -1323,11 +1324,11 @@ async def daily_ssc(interaction: discord.Interaction):
             value=f"{reward_info.streak_bonus} SSC",
             inline=True,
         )
-        await interaction.response.send_message(
+        await interaction.followup.send(
             embed=embed,
         )
     else:
-        await interaction.response.send_message(
+        await interaction.followup.send(
             embed=create_embed(
                 message="You've already claimed your daily reward today. Why don't you try starting a **party?**"
             ),
